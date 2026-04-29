@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STYLO — Premium Clothing | Fashion That Speaks</title>
+  <meta name="description" content="Shop the latest in men's and women's fashion at STYLO. Premium clothing, exclusive deals, and free shipping on orders above ₹999.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👗</text></svg>">
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">STYLO</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="index.html#products">Shop</a></li>
+      <li><a href="index.html#categories">Categories</a></li>
+      <li><a href="index.html#about">About</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="btn-icon" onclick="toggleSearch()" title="Search">🔍</button>
+      <a href="cart.html" class="btn-icon" title="Cart" id="cart-nav-btn">
+        🛒
+        <span class="cart-badge" id="cart-count-badge"></span>
+      </a>
+      <a href="login.html" class="btn-nav-login btn" id="nav-auth-btn">Login</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="index.html#products">🛍️ Shop All</a>
+    <a href="index.html#categories">📂 Categories</a>
+    <a href="cart.html">🛒 Cart</a>
+    <a href="login.html">👤 Login / Register</a>
+  </div>
+
+  <!-- Search Overlay -->
+  <div id="search-overlay" class="search-overlay" style="display:none;">
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Search for clothes, brands, styles..." autofocus>
+      <button onclick="closeSearch()">✕</button>
+    </div>
+    <div id="search-results" class="search-results"></div>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- ─── HERO ─── -->
+    <section class="hero" id="home">
+      <div class="hero-bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="hero-badge"><span class="dot"></span> New Season 2025 Collection</div>
+          <h1 class="hero-title">
+            Dress Up Your<br>
+            <span class="gradient-text">Best Story</span><br>
+            Every Day
+          </h1>
+          <p class="hero-desc">
+            Discover premium clothing that blends comfort with cutting-edge style. 
+            From streetwear to elegant evening wear — your wardrobe, reinvented.
+          </p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-primary btn-lg">Shop Now →</a>
+            <a href="#categories" class="btn btn-secondary btn-lg">Explore Collections</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><span>10K+</span><p>Products</p></div>
+            <div class="hero-stat"><span>50K+</span><p>Customers</p></div>
+            <div class="hero-stat"><span>4.9★</span><p>Avg Rating</p></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-grid">
+            <div class="hero-img-card">
+              <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&q=80" alt="Latest Fashion">
+              <span class="hero-img-tag">Women's Edit</span>
+            </div>
+            <div class="hero-img-card">
+              <img src="https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=500&q=80" alt="Men's Style">
+              <span class="hero-img-tag">Men's Edit</span>
+            </div>
+          </div>
+          <div class="hero-floating-badge badge-sale">🔥 Up to 60% OFF</div>
+          <div class="hero-floating-badge badge-new">✨ New Arrivals Weekly</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── MARQUEE ─── -->
+    <div class="marquee-section">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+
+    <!-- ─── CATEGORIES ─── -->
+    <section id="categories">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label">Browse Categories</span>
+          <h2 class="section-title">Shop by Style</h2>
+          <p class="section-subtitle">Explore our curated collections across all your favourite fashion categories.</p>
+        </div>
+        <div class="categories-grid" id="categories-grid"></div>
+      </div>
+    </section>
+
+    <!-- ─── PROMO BANNERS ─── -->
+    <section>
+      <div class="container">
+        <div class="promo-grid reveal">
+          <div class="promo-card" onclick="filterAndScroll('women')">
+            <div class="promo-bg">
+              <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=900&q=80" alt="Women's Sale">
+            </div>
+            <div class="promo-overlay"></div>
+            <div class="promo-content">
+              <span class="promo-tag">Women's Special</span>
+              <h3 class="promo-title">Summer<br>Sale Up to 60%</h3>
+              <p class="promo-subtitle">Exclusive dresses, tops & more</p>
+              <button class="btn btn-primary">Shop Women →</button>
+            </div>
+          </div>
+
+          <div class="promo-card dark" onclick="filterAndScroll('men')">
+            <div class="promo-bg">
+              <img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?w=600&q=80" alt="Men's New">
+            </div>
+            <div class="promo-overlay"></div>
+            <div class="promo-content">
+              <span class="promo-tag">Men's New In</span>
+              <h3 class="promo-title">Street<br>Essentials</h3>
+              <p class="promo-subtitle">Fresh drops every week</p>
+              <button class="btn btn-primary">Shop Men →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PRODUCTS ─── -->
+    <section id="products">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label">Our Collection</span>
+          <h2 class="section-title">Trending Right Now</h2>
+          <p class="section-subtitle">Handpicked styles from our bestseller lineup, updated weekly.</p>
+        </div>
+
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-chip active" data-filter="all" onclick="filterProducts_ui(this,'all')">All</button>
+          <button class="filter-chip" data-filter="men" onclick="filterProducts_ui(this,'men')">Men</button>
+          <button class="filter-chip" data-filter="women" onclick="filterProducts_ui(this,'women')">Women</button>
+          <div class="filter-actions">
+            <button class="filter-icon-btn active" id="grid-view-btn" onclick="setView('grid')" title="Grid View">⊞</button>
+            <button class="filter-icon-btn" id="list-view-btn" onclick="setView('list')" title="List View">☰</button>
+          </div>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+
+        <div style="text-align:center; margin-top:3rem;" class="reveal">
+          <button class="btn btn-outline btn-lg" onclick="loadMore()">Load More Products</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FEATURES ─── -->
+    <section id="about">
+      <div class="container">
+        <div class="features-grid">
+          <div class="feature-card reveal">
+            <div class="feature-icon">🚚</div>
+            <h4 class="feature-title">Free Delivery</h4>
+            <p class="feature-text">On all orders above ₹999. Fast & reliable shipping across India.</p>
+          </div>
+          <div class="feature-card reveal">
+            <div class="feature-icon">🔄</div>
+            <h4 class="feature-title">Easy Returns</h4>
+            <p class="feature-text">Hassle-free 30-day returns. No questions asked, no hidden charges.</p>
+          </div>
+          <div class="feature-card reveal">
+            <div class="feature-icon">🔒</div>
+            <h4 class="feature-title">Secure Payments</h4>
+            <p class="feature-text">256-bit SSL encryption. Pay with UPI, Cards, Wallets & more.</p>
+          </div>
+          <div class="feature-card reveal">
+            <div class="feature-icon">🎁</div>
+            <h4 class="feature-title">Gift Wrapping</h4>
+            <p class="feature-text">Special gifting options available at checkout. Make it memorable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TESTIMONIALS ─── -->
+    <section>
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label">Customer Love</span>
+          <h2 class="section-title">What Our Customers Say</h2>
+        </div>
+        <div class="testimonials-grid" id="testimonials-grid"></div>
+      </div>
+    </section>
+
+    <!-- ─── NEWSLETTER ─── -->
+    <section class="newsletter-section">
+      <div class="container">
+        <div class="newsletter-card reveal">
+          <h2>Stay Ahead of the Trend</h2>
+          <p>Subscribe to get early access to new collections, exclusive deals & style tips.</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" class="newsletter-input" placeholder="Enter your email address" required>
+            <button type="submit" class="newsletter-btn">Subscribe ✦</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FOOTER ─── -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="nav-logo" style="margin-bottom:0;">
+              <div class="logo-icon">✦</div>
+              <span class="logo-text">STYLO</span>
+            </a>
+            <p>Your one-stop destination for premium fashion. Wear your story with confidence and style.</p>
+            <div class="social-links">
+              <a href="#" class="social-link" title="Instagram">📸</a>
+              <a href="#" class="social-link" title="Facebook">📘</a>
+              <a href="#" class="social-link" title="Twitter">🐦</a>
+              <a href="#" class="social-link" title="YouTube">▶</a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="index.html#products">Shop</a></li>
+              <li><a href="cart.html">Cart</a></li>
+              <li><a href="checkout.html">Checkout</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Help Center</h4>
+            <ul>
+              <li><a href="#">Size Guide</a></li>
+              <li><a href="#">Track Order</a></li>
+              <li><a href="#">Returns Policy</a></li>
+              <li><a href="#">Contact Us</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Company</h4>
+            <ul>
+              <li><a href="#">About STYLO</a></li>
+              <li><a href="#">Sustainability</a></li>
+              <li><a href="#">Careers</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2025 STYLO. All rights reserved. Made with ♥ in India.</p>
+          <div class="footer-payments">
+            <span class="payment-icon">UPI</span>
+            <span class="payment-icon">VISA</span>
+            <span class="payment-icon">MC</span>
+            <span class="payment-icon">AMEX</span>
+            <span class="payment-icon">COD</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/products-data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // ─── Marquee ───
+    const marqueeItems = ['Free Shipping Above ₹999', 'New Arrivals Every Week', '60% Off Summer Sale', 'Easy 30-Day Returns', 'Secure Payments', '10,000+ Happy Customers', 'Premium Quality Fabrics', 'Sustainable Fashion'];
+    const track = document.getElementById('marquee-track');
+    if (track) {
+      const content = [...marqueeItems, ...marqueeItems].map(t => `<div class="marquee-item">${t}<span>✦</span></div>`).join('');
+      track.innerHTML = content + content; // double for seamless loop
+    }
+
+    // ─── Categories ───
+    const catGrid = document.getElementById('categories-grid');
+    if (catGrid) {
+      catGrid.innerHTML = CATEGORIES.map(cat => `
+        <div class="category-card reveal" onclick="filterAndScroll('${cat.id}')">
+          <img src="${cat.image}" alt="${cat.name}" loading="lazy">
+          <div class="category-overlay">
+            <h3 class="category-name">${cat.name}</h3>
+            <p class="category-count">${cat.count}+ Items</p>
+          </div>
+          <div class="category-arrow">→</div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Products ───
+    let currentFilter = 'all';
+    let showCount = 8;
+
+    function renderProducts(filter = 'all', count = 8) {
+      const grid = document.getElementById('products-grid');
+      if (!grid) return;
+      const list = filterProducts(filter).slice(0, count);
+      grid.innerHTML = list.map(renderProductCard).join('');
+      setTimeout(initScrollReveal, 50);
+    }
+
+    function filterProducts_ui(btn, filter) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = filter;
+      showCount = 8;
+      renderProducts(filter, showCount);
+    }
+
+    function filterAndScroll(cat) {
+      currentFilter = cat;
+      showCount = 8;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === cat || (cat !== 'men' && cat !== 'women' && c.dataset.filter === 'all'));
+      });
+      renderProducts(cat, showCount);
+      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function loadMore() {
+      showCount += 4;
+      renderProducts(currentFilter, showCount);
+    }
+
+    function setView(type) {
+      const grid = document.getElementById('products-grid');
+      document.getElementById('grid-view-btn').classList.toggle('active', type === 'grid');
+      document.getElementById('list-view-btn').classList.toggle('active', type === 'list');
+      if (type === 'list') {
+        grid.style.gridTemplateColumns = '1fr';
+      } else {
+        grid.style.gridTemplateColumns = '';
+      }
+    }
+
+    renderProducts('all', showCount);
+
+    // ─── Testimonials ───
+    const testimonials = [
+      { text: "Absolutely love the quality! The fabric is soft and the fit is perfect. Will definitely order more from STYLO.", name: "Priya S.", title: "Fashion Blogger", rating: 5 },
+      { text: "Received my order in just 2 days! The packaging was beautiful and the clothes looked exactly like the photos.", name: "Rahul M.", title: "Verified Buyer", rating: 5 },
+      { text: "The return process was so easy. Exchanged my size within a week. Customer support was incredibly helpful.", name: "Ananya K.", title: "Loyal Customer", rating: 4 }
+    ];
+
+    const testGrid = document.getElementById('testimonials-grid');
+    if (testGrid) {
+      testGrid.innerHTML = testimonials.map((t, i) => `
+        <div class="testimonial-card reveal" style="transition-delay:${i*0.1}s">
+          <div class="testimonial-stars">${'★'.repeat(t.rating)}</div>
+          <p class="testimonial-text">"${t.text}"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar-placeholder">${t.name[0]}</div>
+            <div>
+              <p class="author-name">${t.name}</p>
+              <p class="author-title">${t.title}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Newsletter ───
+    function subscribeNewsletter(e) {
+      e.preventDefault();
+      showToast('🎉 You\'re subscribed! Welcome to STYLO family.', 'success', '✉️');
+      e.target.reset();
+    }
+
+    // ─── Search ───
+    function toggleSearch() {
+      const overlay = document.getElementById('search-overlay');
+      overlay.style.display = overlay.style.display === 'none' ? 'flex' : 'none';
+      if (overlay.style.display === 'flex') {
+        document.getElementById('search-input').focus();
+        document.getElementById('search-input').addEventListener('input', handleSearch);
+      }
+    }
+
+    function closeSearch() {
+      document.getElementById('search-overlay').style.display = 'none';
+    }
+
+    function handleSearch(e) {
+      const q = e.target.value.toLowerCase().trim();
+      const res = document.getElementById('search-results');
+      if (!q) { res.innerHTML = ''; return; }
+      const found = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.category.includes(q));
+      res.innerHTML = found.length
+        ? found.slice(0,5).map(p => `
+          <div class="search-result-item" onclick="viewProduct(${p.id})">
+            <img src="${p.image}" alt="${p.name}">
+            <div>
+              <strong>${p.name}</strong>
+              <span>${formatPrice(p.price)}</span>
+            </div>
+          </div>`).join('')
+        : '<p class="no-results">No products found</p>';
+    }
+
+    // ─── Update nav auth btn ───
+    const navAuthBtn = document.getElementById('nav-auth-btn');
+    if (navAuthBtn && Auth.isLoggedIn()) {
+      navAuthBtn.textContent = `Hi, ${Auth.user.name.split(' ')[0]}`;
+      navAuthBtn.href = '#';
+      navAuthBtn.onclick = () => { if(confirm('Logout?')) Auth.logout(); };
+    }
+  </script>
+
+  <style>
+    /* Search Overlay */
+    .search-overlay {
+      position: fixed; inset: 0;
+      background: rgba(7,7,15,0.95);
+      backdrop-filter: blur(20px);
+      z-index: 9000;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 5rem;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      max-width: 600px;
+      padding: 0 1rem;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+    }
+    .search-box button {
+      width: 44px; height: 44px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .search-results {
+      width: 100%; max-width: 600px;
+      margin-top: 1rem;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .search-result-item:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); }
+    .search-result-item img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; }
+    .search-result-item strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .search-result-item span { color: var(--accent-purple); font-weight: 600; font-size: 0.9rem; }
+    .no-results { text-align: center; color: var(--text-muted); padding: 2rem; }
+  </style>
+</body>
+</html>

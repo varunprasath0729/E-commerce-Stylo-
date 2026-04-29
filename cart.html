@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart — STYLO</title>
+  <meta name="description" content="Review items in your cart and proceed to checkout.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+  <style>
+    .cart-page { padding-top: calc(72px + 3rem); min-height: 100vh; }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .cart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .cart-panel-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .cart-panel-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cart-items-list { padding: 1rem; }
+
+    .cart-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      border: 1px solid transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--glass-border);
+    }
+
+    .cart-item img {
+      width: 90px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-item-brand {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cart-item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0.2rem 0 0.4rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cart-item-meta {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .meta-tag {
+      padding: 0.2rem 0.6rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cart-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .cart-item-price { font-size: 1rem; font-weight: 700; }
+
+    .cart-qty-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .cart-qty-btn {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .cart-qty-btn:hover { background: var(--bg-card-hover); }
+
+    .cart-qty-num {
+      width: 36px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-left: 1px solid var(--glass-border);
+      border-right: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+    }
+
+    .cart-remove-btn {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      border-radius: 50%;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .cart-remove-btn:hover { background: rgba(231,76,60,0.15); color: #e74c3c; }
+
+    /* Order Summary */
+    .order-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      position: sticky;
+      top: calc(72px + 1rem);
+    }
+
+    .summary-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-row.discount { color: #43e97b; }
+    .summary-row.free { color: var(--accent-cyan); }
+
+    .summary-divider {
+      height: 1px;
+      background: var(--glass-border);
+      margin: 0.75rem 0;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 0.5rem 0 1.25rem;
+    }
+
+    .summary-total span:last-child {
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.3rem;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .promo-input {
+      flex: 1;
+      padding: 0.6rem 0.9rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+    }
+
+    .promo-apply {
+      padding: 0.6rem 1rem;
+      background: var(--gradient-1);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .promo-apply:hover { opacity: 0.9; }
+
+    /* Empty Cart */
+    .empty-cart {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 2rem;
+      text-align: center;
+    }
+
+    .empty-cart-icon {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+      animation: floatBadge 3s ease-in-out infinite alternate;
+    }
+
+    .empty-cart h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-cart p {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .savings-bar {
+      background: rgba(67,233,123,0.08);
+      border: 1px solid rgba(67,233,123,0.2);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: #43e97b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .order-summary { position: static; }
+    }
+
+    @media (max-width: 480px) {
+      .cart-item { flex-direction: row; }
+      .cart-item img { width: 75px; height: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">STYLO</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#products">Shop</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="cart.html" class="btn-icon" title="Cart">
+        🛒
+        <span class="cart-badge" id="cart-count-badge"></span>
+      </a>
+      <a href="login.html" class="btn-nav-login btn" id="nav-auth-btn">Login</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="index.html#products">🛍️ Shop</a>
+    <a href="login.html">👤 Login</a>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="cart-page">
+      <div class="container">
+        <div class="section-header" style="text-align:left;margin-bottom:2rem">
+          <span class="section-label">Your Bag</span>
+          <h1 class="section-title" style="font-family:'Playfair Display',serif">Shopping Cart</h1>
+        </div>
+
+        <div id="cart-container"></div>
+      </div>
+    </div>
+
+    <footer style="margin-top:4rem">
+      <div class="container">
+        <div class="footer-bottom" style="border-top:none;padding-top:0">
+          <p>© 2025 STYLO — Premium Fashion</p>
+          <a href="index.html" class="btn btn-outline btn-sm">← Continue Shopping</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/products-data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderCart() {
+      const container = document.getElementById('cart-container');
+      const items = Cart.items;
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="cart-panel">
+            <div class="empty-cart">
+              <div class="empty-cart-icon">🛒</div>
+              <h2>Your cart is empty</h2>
+              <p>Looks like you haven't added anything yet.<br>Explore our latest collections!</p>
+              <a href="index.html#products" class="btn btn-primary btn-lg">Start Shopping →</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const summary = Cart.getSummary();
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <!-- Cart Items -->
+          <div class="cart-panel">
+            <div class="cart-panel-header">
+              <span class="cart-panel-title">Cart Items</span>
+              <span class="cart-panel-count">${summary.count} item${summary.count>1?'s':''}</span>
+            </div>
+            <div class="cart-items-list" id="cart-items-list">
+              ${items.map(item => renderCartItem(item)).join('')}
+            </div>
+            <div style="padding:1rem;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center">
+              <a href="index.html#products" class="btn btn-secondary btn-sm">← Continue Shopping</a>
+              <button class="btn btn-secondary btn-sm" onclick="clearCartConfirm()" style="color:#e74c3c;border-color:rgba(231,76,60,0.3)">🗑 Clear All</button>
+            </div>
+          </div>
+
+          <!-- Order Summary -->
+          <div class="order-summary">
+            <h3 class="summary-title">Order Summary</h3>
+
+            <div class="savings-bar">
+              🎉 You're saving ${formatPrice(summary.discount)} on this order!
+            </div>
+
+            <div class="promo-row">
+              <input type="text" class="promo-input" id="promo-code" placeholder="Promo / Coupon code">
+              <button class="promo-apply" onclick="applyPromo()">Apply</button>
+            </div>
+
+            <div class="summary-row">
+              <span>Subtotal (${summary.count} items)</span>
+              <span>${formatPrice(summary.subtotal)}</span>
+            </div>
+            <div class="summary-row discount">
+              <span>💚 Discount</span>
+              <span>−${formatPrice(summary.discount)}</span>
+            </div>
+            <div class="summary-row ${summary.shipping === 0 ? 'free' : ''}">
+              <span>🚚 Shipping</span>
+              <span>${summary.shipping === 0 ? 'FREE' : formatPrice(summary.shipping)}</span>
+            </div>
+            ${summary.shipping > 0 ? `
+              <div style="font-size:0.78rem;color:var(--text-muted);padding:0.25rem 0 0.5rem">
+                Add ${formatPrice(999 - summary.subtotal)} more for free shipping
+              </div>` : ''}
+            <div class="summary-divider"></div>
+            <div class="summary-total">
+              <span>Total</span>
+              <span>${formatPrice(summary.total)}</span>
+            </div>
+            <a href="checkout.html" class="btn btn-primary btn-full btn-lg" style="justify-content:center">
+              Proceed to Checkout →
+            </a>
+            <p style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:0.75rem">
+              🔒 Secure checkout powered by Razorpay
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCartItem(item) {
+      const product = getProductById(item.id);
+      return `
+        <div class="cart-item" id="item-${item.key.replace(/[^a-z0-9]/gi,'_')}">
+          <img src="${item.image}" alt="${item.name}" onclick="location.href='product.html?id=${item.id}'" style="cursor:pointer">
+          <div class="cart-item-info">
+            <p class="cart-item-brand">${item.brand || ''}</p>
+            <p class="cart-item-name">${item.name}</p>
+            <div class="cart-item-meta">
+              <span class="meta-tag">Size: ${item.size}</span>
+              <span class="meta-tag" style="display:flex;align-items:center;gap:0.3rem">
+                Color: <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${item.color};border:1px solid rgba(255,255,255,0.3)"></span>
+              </span>
+            </div>
+            <div class="cart-item-bottom">
+              <span class="cart-item-price">${formatPrice(item.price * item.qty)}</span>
+              <div class="cart-qty-row">
+                <button class="cart-qty-btn" onclick="updateItemQty('${item.key}', ${item.qty-1})">−</button>
+                <input type="number" class="cart-qty-num" value="${item.qty}" readonly>
+                <button class="cart-qty-btn" onclick="updateItemQty('${item.key}', ${item.qty+1})">+</button>
+              </div>
+              <button class="cart-remove-btn" onclick="removeItem('${item.key}')" title="Remove">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateItemQty(key, qty) {
+      Cart.updateQty(key, qty);
+      renderCart();
+    }
+
+    function removeItem(key) {
+      Cart.remove(key);
+      renderCart();
+      showToast('Item removed from cart', 'success', '🗑');
+    }
+
+    function clearCartConfirm() {
+      if (confirm('Remove all items from cart?')) {
+        Cart.clear();
+        renderCart();
+      }
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promo-code')?.value.trim().toUpperCase();
+      const valid = { 'STYLO10': 10, 'FIRST20': 20, 'SALE50': 50 };
+      if (valid[code]) {
+        showToast(`🎉 Promo "${code}" applied! ${valid[code]}% off`, 'success', '🎟️');
+      } else {
+        showToast('Invalid or expired promo code', 'success', '❌');
+      }
+    }
+
+    renderCart();
+
+    // Update nav
+    const navAuthBtn = document.getElementById('nav-auth-btn');
+    if (navAuthBtn && Auth.isLoggedIn()) {
+      navAuthBtn.textContent = `Hi, ${Auth.user.name.split(' ')[0]}`;
+      navAuthBtn.onclick = () => { if(confirm('Logout?')) Auth.logout(); };
+    }
+  </script>
+</body>
+</html>

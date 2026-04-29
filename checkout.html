@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — STYLO</title>
+  <meta name="description" content="Complete your order securely with STYLO checkout powered by Razorpay.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
+  <style>
+    .checkout-page { padding-top: calc(72px + 3rem); min-height: 100vh; }
+
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .checkout-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+    }
+
+    /* Steps */
+    .checkout-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 2.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .step-circle {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 2px solid var(--glass-border);
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .step.active .step-circle, .step.done .step-circle {
+      background: var(--gradient-1);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .step.active .step-label, .step.done .step-label {
+      color: var(--accent-purple);
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--glass-border);
+      margin: 0 0.5rem;
+      min-width: 30px;
+      transition: var(--transition);
+    }
+
+    .step-line.done { background: var(--accent-purple); }
+
+    /* Form sections */
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .form-section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-input, .form-select {
+      padding: 0.75rem 1rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-purple);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.1);
+    }
+
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-select option { background: var(--bg-secondary); }
+
+    .form-input.error { border-color: #e74c3c; }
+    .form-error-msg { font-size: 0.78rem; color: #e74c3c; }
+
+    /* Payment method */
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--glass);
+      border: 2px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .payment-option:hover { background: var(--bg-card-hover); }
+    .payment-option.selected { border-color: var(--accent-purple); background: rgba(124,92,252,0.08); }
+
+    .payment-option input[type="radio"] {
+      accent-color: var(--accent-purple);
+      width: 16px; height: 16px;
+    }
+
+    .payment-option-icon { font-size: 1.4rem; }
+    .payment-option-name { font-weight: 600; font-size: 0.9rem; }
+    .payment-option-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Order summary sidebar */
+    .checkout-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      position: sticky;
+      top: calc(72px + 1rem);
+    }
+
+    .checkout-summary-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .checkout-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--glass-border);
+      align-items: center;
+    }
+
+    .checkout-item:last-of-type { border-bottom: none; }
+
+    .checkout-item img {
+      width: 56px; height: 68px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+    }
+
+    .checkout-item-info { flex: 1; min-width: 0; }
+    .checkout-item-name { font-size: 0.85rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .checkout-item-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .checkout-item-price { font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+
+    .checkout-total-section {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .checkout-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .checkout-row.total {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .checkout-row.discount { color: #43e97b; }
+
+    /* Step buttons */
+    .step-btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    /* Success overlay */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7,7,15,0.95);
+      backdrop-filter: blur(20px);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .success-overlay.show { display: flex; }
+
+    .success-animation {
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      animation: successPop 0.5s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 60px rgba(67,233,123,0.5);
+    }
+
+    @keyframes successPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .success-desc { color: var(--text-secondary); max-width: 400px; line-height: 1.6; margin-bottom: 2rem; }
+    .success-order-id { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    @media (max-width: 900px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .checkout-summary { position: static; }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .checkout-steps { gap: 0.25rem; }
+      .step-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">STYLO</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="cart.html">Cart</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="cart.html" class="btn-icon" title="Cart">
+        🛒
+        <span class="cart-badge" id="cart-count-badge"></span>
+      </a>
+      <span class="btn-nav-login btn" style="opacity:0.6;cursor:default">Checkout</span>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="checkout-page">
+      <div class="container">
+        <a href="cart.html" style="display:inline-flex;align-items:center;gap:0.4rem;color:var(--text-muted);text-decoration:none;font-size:0.9rem;margin-bottom:1.5rem;transition:var(--transition)" onmouseover="this.style.color='var(--accent-purple)'" onmouseout="this.style.color='var(--text-muted)'">
+          ← Back to Cart
+        </a>
+
+        <div class="section-header" style="text-align:left;margin-bottom:2rem">
+          <span class="section-label">Step by Step</span>
+          <h1 class="section-title" style="font-family:'Playfair Display',serif">Checkout</h1>
+        </div>
+
+        <div class="checkout-layout">
+          <!-- Form -->
+          <div class="checkout-form-card">
+            <!-- Steps Indicator -->
+            <div class="checkout-steps" id="checkout-steps">
+              <div class="step active" id="step-1-indicator">
+                <div class="step-circle" id="s1c">1</div>
+                <span class="step-label">Address</span>
+              </div>
+              <div class="step-line" id="line-1"></div>
+              <div class="step" id="step-2-indicator">
+                <div class="step-circle" id="s2c">2</div>
+                <span class="step-label">Payment</span>
+              </div>
+              <div class="step-line" id="line-2"></div>
+              <div class="step" id="step-3-indicator">
+                <div class="step-circle" id="s3c">3</div>
+                <span class="step-label">Review</span>
+              </div>
+            </div>
+
+            <!-- Step 1: Address -->
+            <div class="form-section active" id="form-step-1">
+              <div class="form-section-title">📍 Delivery Address</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">First Name *</label>
+                  <input type="text" class="form-input" id="fname" placeholder="Varun" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name *</label>
+                  <input type="text" class="form-input" id="lname" placeholder="Prasath" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email *</label>
+                  <input type="email" class="form-input" id="email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone *</label>
+                  <input type="tel" class="form-input" id="phone" placeholder="+91 9999999999" required>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Address Line 1 *</label>
+                  <input type="text" class="form-input" id="addr1" placeholder="House/Building No., Street" required>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Address Line 2</label>
+                  <input type="text" class="form-input" id="addr2" placeholder="Landmark, Area (Optional)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">City *</label>
+                  <input type="text" class="form-input" id="city" placeholder="Chennai" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">State *</label>
+                  <select class="form-select" id="state">
+                    <option value="">Select State</option>
+                    <option>Tamil Nadu</option>
+                    <option>Maharashtra</option>
+                    <option>Karnataka</option>
+                    <option>Delhi</option>
+                    <option>Gujarat</option>
+                    <option>Rajasthan</option>
+                    <option>Uttar Pradesh</option>
+                    <option>West Bengal</option>
+                    <option>Telangana</option>
+                    <option>Andhra Pradesh</option>
+                    <option>Kerala</option>
+                    <option>Punjab</option>
+                    <option>Haryana</option>
+                    <option>Odisha</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">PIN Code *</label>
+                  <input type="text" class="form-input" id="pin" placeholder="600 001" maxlength="6" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country</label>
+                  <input type="text" class="form-input" value="India" readonly>
+                </div>
+              </div>
+              <div class="step-btn-row">
+                <a href="cart.html" class="btn btn-secondary">← Back</a>
+                <button class="btn btn-primary" onclick="goToStep(2)">Continue to Payment →</button>
+              </div>
+            </div>
+
+            <!-- Step 2: Payment -->
+            <div class="form-section" id="form-step-2">
+              <div class="form-section-title">💳 Payment Method</div>
+              <div class="payment-options">
+                <label class="payment-option selected" onclick="selectPayment(this,'razorpay')">
+                  <input type="radio" name="payment" value="razorpay" checked>
+                  <span class="payment-option-icon">⚡</span>
+                  <div>
+                    <p class="payment-option-name">Razorpay — UPI / Card / Netbanking</p>
+                    <p class="payment-option-sub">Pay securely with UPI, Debit/Credit card, Wallets & Net Banking</p>
+                  </div>
+                </label>
+                <label class="payment-option" onclick="selectPayment(this,'cod')">
+                  <input type="radio" name="payment" value="cod">
+                  <span class="payment-option-icon">💵</span>
+                  <div>
+                    <p class="payment-option-name">Cash on Delivery</p>
+                    <p class="payment-option-sub">Pay when your order arrives. COD charges may apply.</p>
+                  </div>
+                </label>
+                <label class="payment-option" onclick="selectPayment(this,'upi')">
+                  <input type="radio" name="payment" value="upi">
+                  <span class="payment-option-icon">📱</span>
+                  <div>
+                    <p class="payment-option-name">UPI Direct</p>
+                    <p class="payment-option-sub">Enter your UPI ID to pay directly</p>
+                  </div>
+                </label>
+              </div>
+
+              <div id="upi-field" style="display:none;margin-top:1rem">
+                <div class="form-group">
+                  <label class="form-label">UPI ID</label>
+                  <input type="text" class="form-input" id="upi-id" placeholder="yourname@upi">
+                </div>
+              </div>
+
+              <div class="step-btn-row">
+                <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(3)">Review Order →</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Review -->
+            <div class="form-section" id="form-step-3">
+              <div class="form-section-title">✅ Review & Place Order</div>
+              <div id="review-content"></div>
+              <div style="background:rgba(67,233,123,0.08);border:1px solid rgba(67,233,123,0.2);border-radius:var(--radius-md);padding:1rem;margin-top:1.5rem;display:flex;align-items:center;gap:0.75rem">
+                <span style="font-size:1.2rem">🔒</span>
+                <p style="font-size:0.85rem;color:var(--text-secondary)">Your payment is fully secured with 256-bit SSL encryption. We never store your card details.</p>
+              </div>
+              <div class="step-btn-row">
+                <button class="btn btn-secondary" onclick="goToStep(2)">← Back</button>
+                <button class="btn btn-primary btn-lg" onclick="placeOrder()" id="place-order-btn">
+                  🛍️ Place Order
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Summary -->
+          <div class="checkout-summary">
+            <h3 class="checkout-summary-title">Order Summary</h3>
+            <div id="checkout-items-list"></div>
+            <div class="checkout-total-section" id="checkout-totals"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-animation">✓</div>
+    <h2 class="success-title">Order Placed! 🎉</h2>
+    <p class="success-desc">Your order has been successfully placed. You'll receive a confirmation email shortly with tracking details.</p>
+    <p class="success-order-id" id="success-order-id"></p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
+      <a href="index.html" class="btn btn-primary btn-lg">Continue Shopping →</a>
+      <a href="index.html" class="btn btn-secondary btn-lg">Track Order</a>
+    </div>
+  </div>
+
+  <!-- Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <!-- App Config (loads RAZORPAY_KEY_ID from config.js) -->
+  <script src="js/config.js"></script>
+  <script src="js/products-data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentStep = 1;
+    let selectedPayment = 'razorpay';
+    let formData = {};
+
+    function renderCheckoutSummary() {
+      const items = Cart.items;
+      const summary = Cart.getSummary();
+      const listEl = document.getElementById('checkout-items-list');
+      const totalsEl = document.getElementById('checkout-totals');
+
+      listEl.innerHTML = items.length === 0
+        ? '<p style="color:var(--text-muted);text-align:center;padding:1rem">No items in cart</p>'
+        : items.map(item => `
+          <div class="checkout-item">
+            <img src="${item.image}" alt="${item.name}">
+            <div class="checkout-item-info">
+              <p class="checkout-item-name">${item.name}</p>
+              <p class="checkout-item-meta">Size: ${item.size} · Qty: ${item.qty}</p>
+            </div>
+            <span class="checkout-item-price">${formatPrice(item.price * item.qty)}</span>
+          </div>
+        `).join('');
+
+      totalsEl.innerHTML = `
+        <div class="checkout-row"><span>Subtotal</span><span>${formatPrice(summary.subtotal)}</span></div>
+        <div class="checkout-row discount"><span>Discount</span><span>−${formatPrice(summary.discount)}</span></div>
+        <div class="checkout-row ${summary.shipping===0?'free':''}"><span>Shipping</span><span>${summary.shipping===0?'FREE':formatPrice(summary.shipping)}</span></div>
+        <div class="checkout-row total"><span>Total</span><span>${formatPrice(summary.total)}</span></div>
+      `;
+    }
+
+    function goToStep(n) {
+      if (n === 2 && !validateStep1()) return;
+
+      currentStep = n;
+
+      document.querySelectorAll('.form-section').forEach((el, i) => {
+        el.classList.toggle('active', i + 1 === n);
+      });
+
+      // Steps indicator
+      [1,2,3].forEach(i => {
+        const stepEl = document.getElementById(`step-${i}-indicator`);
+        stepEl.className = 'step' + (i === n ? ' active' : '') + (i < n ? ' done' : '');
+        if (i < n) document.getElementById(`s${i}c`).textContent = '✓';
+        else document.getElementById(`s${i}c`).textContent = i;
+      });
+
+      document.getElementById('line-1').className = 'step-line' + (n > 1 ? ' done' : '');
+      document.getElementById('line-2').className = 'step-line' + (n > 2 ? ' done' : '');
+
+      if (n === 3) renderReview();
+    }
+
+    function validateStep1() {
+      const required = ['fname','lname','email','phone','addr1','city','pin'];
+      let valid = true;
+      required.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || !el.value.trim()) {
+          el.classList.add('error');
+          el.addEventListener('input', () => el.classList.remove('error'), {once:true});
+          valid = false;
+        }
+      });
+      if (!valid) { showToast('Please fill all required fields', 'success', '⚠️'); return false; }
+
+      formData = {
+        name: `${document.getElementById('fname').value} ${document.getElementById('lname').value}`,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        address: `${document.getElementById('addr1').value}${document.getElementById('addr2').value ? ', '+document.getElementById('addr2').value : ''}`,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        pin: document.getElementById('pin').value
+      };
+      return true;
+    }
+
+    function selectPayment(el, method) {
+      document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPayment = method;
+      document.getElementById('upi-field').style.display = method === 'upi' ? 'block' : 'none';
+    }
+
+    function renderReview() {
+      const summary = Cart.getSummary();
+      const fd = formData;
+      const paymentNames = { razorpay: '⚡ Razorpay (UPI/Card/Netbanking)', cod: '💵 Cash on Delivery', upi: '📱 UPI Direct' };
+      
+      document.getElementById('review-content').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:1.25rem">
+            <h4 style="font-size:0.85rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem">Delivery To</h4>
+            <p style="font-weight:600;margin-bottom:0.25rem">${fd.name}</p>
+            <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.6">${fd.address}<br>${fd.city}, ${fd.state} — ${fd.pin}</p>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-top:0.5rem">${fd.phone}<br>${fd.email}</p>
+          </div>
+          <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:1.25rem">
+            <h4 style="font-size:0.85rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem">Payment Method</h4>
+            <p style="font-weight:600;font-size:0.9rem">${paymentNames[selectedPayment]}</p>
+            <br>
+            <p style="font-size:0.82rem;color:var(--text-muted)">Total Amount:<br>
+              <span style="font-size:1.1rem;font-weight:800;color:var(--text-primary)">${formatPrice(summary.total)}</span>
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function placeOrder() {
+      const btn = document.getElementById('place-order-btn');
+      const items = Cart.items;
+
+      if (items.length === 0) { showToast('Your cart is empty!', 'success', '⚠️'); return; }
+
+      btn.textContent = '⏳ Processing...';
+      btn.disabled = true;
+
+      if (selectedPayment === 'razorpay') {
+        const summary = Cart.getSummary();
+        openRazorpay(summary.total);
+      } else if (selectedPayment === 'upi') {
+        const upiId = document.getElementById('upi-id').value.trim();
+        if (!upiId) {
+          showToast('Please enter your UPI ID', 'success', '⚠️');
+          btn.textContent = '🛍️ Place Order';
+          btn.disabled = false;
+          return;
+        }
+        showToast('🔗 Verifying UPI ID...', 'success', '📱');
+        setTimeout(() => completeOrder(), 2000);
+      } else {
+        // Cash on Delivery
+        showToast('📦 Order confirmed via COD!', 'success', '✅');
+        setTimeout(() => completeOrder(), 1500);
+      }
+    }
+
+    function openRazorpay(amount) {
+      const summary = Cart.getSummary();
+      const fd = formData;
+
+      const options = {
+        key: CONFIG.razorpay.key_id,     // ✅ Loaded from js/config.js
+        amount: amount * 100,            // Razorpay takes paise (₹1 = 100 paise)
+        currency: 'INR',
+        name: 'STYLO Fashion',
+        description: `Order of ${Cart.count()} item${Cart.count() > 1 ? 's' : ''}`,
+        image: CONFIG.razorpay.logo,
+        prefill: {
+          name:  fd.name  || '',
+          email: fd.email || '',
+          contact: fd.phone || ''
+        },
+        notes: {
+          address: fd.address + ', ' + fd.city + ' - ' + fd.pin
+        },
+        theme: {
+          color: CONFIG.razorpay.theme_color   // ✅ From config.js
+        },
+        handler: function(response) {
+          // Payment successful — response.razorpay_payment_id available
+          completeOrder(response.razorpay_payment_id);
+        },
+        modal: {
+          ondismiss: function() {
+            const btn = document.getElementById('place-order-btn');
+            btn.textContent = '🛍️ Place Order';
+            btn.disabled = false;
+            showToast('Payment cancelled. Try again.', 'success', '❌');
+          }
+        }
+      };
+
+      try {
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function(response) {
+          showToast('Payment failed: ' + response.error.description, 'success', '❌');
+          const btn = document.getElementById('place-order-btn');
+          btn.textContent = '🛍️ Place Order';
+          btn.disabled = false;
+        });
+        rzp.open();
+      } catch(e) {
+        console.error('Razorpay Error:', e);
+        showToast('Could not open Razorpay. Check internet connection.', 'success', '❌');
+        const btn = document.getElementById('place-order-btn');
+        btn.textContent = '🛍️ Place Order';
+        btn.disabled = false;
+      }
+    }
+
+    function completeOrder(paymentId) {
+      const orderId = 'ORD' + Date.now().toString().slice(-8).toUpperCase();
+      const paymentInfo = paymentId ? `Order ID: ${orderId} · Payment: ${paymentId}` : `Order ID: ${orderId}`;
+      document.getElementById('success-order-id').textContent = paymentInfo;
+      document.getElementById('success-overlay').classList.add('show');
+      Cart.clear();
+    }
+
+    renderCheckoutSummary();
+
+    // Pre-fill if logged in
+    if (Auth.isLoggedIn()) {
+      const u = Auth.user;
+      const fnameEl = document.getElementById('fname');
+      if (fnameEl && u.name) {
+        const parts = u.name.split(' ');
+        fnameEl.value = parts[0] || '';
+        const lnameEl = document.getElementById('lname');
+        if (lnameEl) lnameEl.value = parts.slice(1).join(' ') || '';
+      }
+      const emailEl = document.getElementById('email');
+      if (emailEl && u.email) emailEl.value = u.email;
+    }
+  </script>
+</body>
+</html>
